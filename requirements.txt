@@ -1,0 +1,8 @@
+# Initial bootstrap dependencies. Pin verified versions before final submission.
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pyarrow
+jupyterlab

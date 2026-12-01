@@ -6,7 +6,14 @@ An Amazon product recommender using K-Means on product features and customer pro
 
 ## Current status
 
-Week 1 specification has been submitted. This repository contains the initial project structure, the existing exploration script and the implementation roadmap. Training, splitting, metrics and recommender modules still need to be implemented. No model results are claimed here.
+Week 1 specification has been submitted.
+
+Implemented and pending review:
+
+- `raph/splits`: interaction loading and quality checks, leave-last-out split, shared candidate catalogue, random and popularity baselines, shared evaluator (HitRate@10, NDCG@10, coverage, runtime), user bootstrap and unit tests.
+- `flo/product-features`: product table built from raw metadata and train-fitted product encoding.
+
+Not implemented yet: product clustering, customer profiles and clustering, hybrid model and experiment runner. Only baseline results on the **validation** split are reported below. The test split has not been used.
 
 ## Research question
 
@@ -18,39 +25,109 @@ The primary experiment uses **Video_Games** from Amazon Reviews 2023. **Musical_
 
 ## Data
 
-Source: [Amazon Reviews 2023, McAuley Lab](https://amazon-reviews-2023.github.io/). Background paper: [Bridging Language and Items for Retrieval and Recommendation](https://arxiv.org/abs/2403.03952).
-
-The submitted specification reports approximately 814,586 interactions, 94,762 users and 25,612 products in the Video_Games 5-core subset, and 137,269 metadata records. Verify these counts against the actual downloaded files and record discrepancies.
+Source: [Amazon Reviews 2023, McAuley Lab](https://amazon-reviews-2023.github.io/). Background paper: [Bridging Language and Items for Retrieval and Recommendation](https://arxiv.org/abs/2403.03952). 5-core files: [5-core data processing page](https://amazon-reviews-2023.github.io/data_processing/5core.html).
 
 Place the files locally at:
 
 ```text
-data/raw/Video_Games/
-  Video_Games.5core.csv.gz
-  meta_Video_Games.jsonl.gz
+data/raw/
+  Video_Games.csv              5-core interactions (pre-split, rating only)
+  meta_Video_Games.jsonl.gz    product metadata
 ```
 
-Download using the source's published links and applicable terms. Do not commit raw datasets, user histories, credentials, generated feature matrices or fitted models. Record source URLs, retrieval dates and checksums in the data preparation report. Obtain and record the official benchmark splits when available before implementing an equivalent split locally.
+Download using the source's published links and applicable terms. Do not commit raw datasets, user histories, credentials, generated feature matrices or fitted models.
+
+### Provenance
+
+| File | Source | Local path | Size (bytes) | SHA-256 | Retrieved |
+|---|---|---|---|---|---|
+| Interactions | `https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/5core/rating_only/Video_Games.csv.gz` | `data/raw/Video_Games.csv` | 47,244,051 | `2FB8FD6FB8B93A1A555E1AA4D46E3327E2BF345E9FB02A3BEA184A9BCE2BA4FA` | 30/11/2026 |
+| Metadata | `https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_Video_Games.jsonl.gz` | `data/raw/meta_Video_Games.jsonl.gz` | 242 753 octets |  `CED9696B0874121327A438BFE9D3D01ABA45DA158E58F94F4920352D75FC1FC9` | 30/11/2026 |
+
+The official interaction download is `Video_Games.csv.gz`. The local file is the decompressed CSV , so the checksum above is that of the local decompressed file. Columns: `user_id, parent_asin, rating, timestamp`.
+
+Verified counts (interactions): 814,586 interactions, 94,762 users and 25,612 products. They match the submitted specification. The metadata count (137,269 records in the specification) has not been verified yet.
+
+### Official splits
+
+The 5-core page also provides leave-last-out files (`last_out_w_his`) and absolute-timestamp files (`timestamp_w_his`), which add a `history` column. The published leave-last-out counts are 625.1K / 94.8K / 94.8K ratings. Our local split gives 625,062 / 94,762 / 94,762, which is consistent at the published precision. A row-by-row comparison with the official files is still pending. The published absolute-timestamp counts (736.8K / 34.5K / 43.2K) will be the reference for the robustness experiment.
 
 ## Setup and exploration
 
-Use a shared Python 3.11 environment. The dependency list is an initial unpinned bootstrap list. Before submission, Flo must produce and verify a pinned `requirements.txt` in the environment used for the final run.
+Use a shared **Python 3.11** environment (team decision). The dependency list is an initial unpinned bootstrap list. Before submission, Flo must produce and verify a pinned `requirements.txt` in the environment used for the final run. `pytest` is needed to run the tests and must be added to it.
+
+With conda:
+
+```bash
+conda create -n ML_FinalProject_Amazon_Recommender python=3.11
+conda activate ML_FinalProject_Amazon_Recommender
+python -m pip install -r requirements.txt
+```
+
+Or with a virtual environment:
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python scripts/explore_amazon.py --meta data/raw/Video_Games/meta_Video_Games.jsonl.gz --reviews data/raw/Video_Games/Video_Games.5core.csv.gz --out results/eda --export-items
+```
+
+Exploration:
+
+```bash
+python scripts/explore_amazon.py --meta data/raw/meta_Video_Games.jsonl.gz --reviews data/raw/Video_Games.csv --out results/eda --export-items
 ```
 
 For a smoke run, add `--max-lines 10000`. This reads the first rows and is not a random or representative sample. The script produces `rapport.md`, CSV summaries and plots. Run commands from the repository root.
 
 The current exploration export is exploratory. It includes `average_rating`, `rating_number` and Best Sellers Rank, which must be excluded from model inputs. It also omits some planned fields, including deeper category levels needed for Legacy Systems and age rating. Flo will create the production feature table explicitly from raw metadata.
 
+## Data preparation and baselines
+
+Run from the repository root, in this order:
+
+```bash
+python -m pytest tests
+python -m src.data.splits --reviews data/raw/Video_Games.csv --out data/processed/Video_Games
+python -m src.data.candidates --splits data/processed/Video_Games
+python -m scripts.run_baselines --splits data/processed/Video_Games --out results/baselines --bootstrap
+```
+
+Outputs (ignored by Git): `train.parquet`, `validation.parquet`, `test.parquet`, `split_report.json`, `candidates.csv` and `candidates_policy.json` in `data/processed/Video_Games/`; baseline summaries, per-user metrics and configuration in `results/baselines/`. The split is deterministic, so every member regenerates identical files from the same source file.
+
+### Decisions
+
+| Topic | Decision | Effect on Video_Games |
+|---|---|---|
+| Split | Leave-last-out per user: last event → test, second-to-last → validation, earlier events → train | 625,062 / 94,762 / 94,762 rows; every user has at least 3 training events |
+| Chronological order and ties | Sort by `user_id`, `timestamp`, then `parent_asin` | 12 users have a timestamp tie on their last two events; the tie-break decides their holdout order |
+| Data quality | Loading stops on missing IDs, ratings outside [1, 5], implausible timestamps, duplicate user–product pairs or users with fewer than 3 events | none found; timestamps are milliseconds, UTC, 1999-10-22 to 2023-09-02 |
+| Candidate catalogue | Products with at least one training interaction, sorted by `parent_asin`, identical for all models | 25,527 products |
+| Targets outside the catalogue | Kept in the evaluation as misses and counted | validation: 163 (0.17 %); test: 345 (0.36 %) |
+| Already seen products | Excluded from every model's recommendations; the evaluator rejects any violation | — |
+| Popularity count | One count per training interaction (same rule as the product encoding) | — |
+| Validation history | `seen_interactions` = train; models fitted on train | — |
+
+**Pending team decisions** (to freeze before the final test, same policy for every method):
+
+1. Whether validation events enter the test-time user history (proposal: yes, train + validation).
+2. Whether models are refitted on train + validation before the test. If so, the candidate catalogue and the product encoding must be rebuilt from train + validation.
+
+### Baseline results (validation, 94,762 users, k = 10)
+
+| Model | HitRate@10 | 95 % CI | NDCG@10 | 95 % CI | Catalogue coverage |
+|---|---|---|---|---|---|
+| Random (seed 42) | 0.038 % | [0.026, 0.050] % | 0.016 % | [0.011, 0.022] % | 100 % |
+| Most popular | 2.68 % | [2.57, 2.78] % | 1.36 % | [1.30, 1.41] % | 0.08 % (≈ 20 products) |
+
+Paired bootstrap (1,000 user resamples, seed 42), popularity minus random: HitRate +2.64 points [2.53, 2.74], NDCG +1.34 points [1.28, 1.40]. Both intervals exclude zero. The random HitRate matches its expected value (10 / 25,527 ≈ 0.039 %).
+
+**Reference to beat on validation: HitRate@10 = 2.68 % and NDCG@10 = 1.36 %**, with a paired difference whose 95 % interval excludes zero.
+
 ## Repository layout and file owners
 
 ```text
-src/data/                       Raph — loading, cleaning interactions, splits
+src/data/                       Raph — loading, cleaning interactions, splits, candidates
 src/features/                   Flo — product parsing, encoding, feature selection
 src/evaluation/                 Raph — metrics, comparisons, bootstrap
 src/models/baselines.py          Raph — random and most-popular
@@ -58,7 +135,9 @@ src/models/product_clusters.py   Flo — product clustering
 src/models/customer_clusters.py  Pierre-Louis — profiles and customer clustering
 src/models/hybrid.py             Pierre-Louis — score combination
 scripts/explore_amazon.py        Raph — existing exploration
+scripts/run_baselines.py         Raph — baseline evaluation
 scripts/run_experiment.py        Pierre-Louis — future experiment entry point
+tests/                          Raph — hand-checked split and metric tests
 notebooks/                      One notebook per owner
 configs/                        Shared settings, coordinated with the owner
 data/raw/, data/processed/       Local data, ignored by Git
@@ -75,14 +154,14 @@ Agree on these contracts before independent implementation. Changes require noti
 
 | Artifact | Required contract | Owner |
 |---|---|---|
-| Interactions | `user_id`, `parent_asin` as strings; numeric rating; timestamp with verified unit and UTC convention | Raph |
-| Splits | `train.parquet`, `validation.parquet`, `test.parquet`; deterministic ties and eligibility rules | Raph |
+| Interactions | `user_id`, `parent_asin` as strings; numeric rating; timestamp in milliseconds converted to UTC datetime | Raph |
+| Splits | `train.parquet`, `validation.parquet`, `test.parquet` with the four interaction columns; deterministic ties (see Decisions) | Raph |
 | Product table | One unique row per `parent_asin`; documented feature columns and missing-value policy | Flo |
-| Candidate catalogue | Stable ordered product IDs, identical for all models; recorded eligibility policy | Raph |
+| Candidate catalogue | `candidates.csv`: stable ordered product IDs, identical for all models; policy in `candidates_policy.json` | Raph |
 | Recommendations | `user_id`, `parent_asin`, integer `rank` starting at 1, numeric `score`; unique items and up to 10 per user | Each model owner |
-| Metrics | Same users, candidates, history exclusions and tie rules for all models | Raph |
+| Metrics | Same users, candidates, history exclusions and tie rules for all models, through `src.evaluation.metrics.evaluate_model` | Raph |
 
-Proposed common model interface:
+Common model interface:
 
 ```python
 model.fit(train_interactions, item_features)
@@ -91,7 +170,7 @@ recommendations = model.recommend(
 )
 ```
 
-`seen_interactions` contains only history available at the prediction time. Models return a pandas DataFrame following the recommendation schema. Before integration, document handling of cold-start users/items, missing metadata, insufficient candidates and held-out repeated products. Count excluded cases. Do not silently remove difficult targets from evaluation.
+`seen_interactions` contains only history available at the prediction time. Models return a pandas DataFrame following the recommendation schema. `evaluate_model` validates this schema before computing metrics and keeps users without recommendations as misses. Models must align product features by `parent_asin`, not by row position. Before integration, document handling of cold-start users/items, missing metadata and insufficient candidates. Count excluded cases. Do not silently remove difficult targets from evaluation.
 
 ## Features and preprocessing
 
@@ -115,7 +194,7 @@ Beating popularity is a hypothesis. Report a negative result with error analysis
 
 ## Evaluation protocol
 
-1. Reproduce the specified official leave-last-out protocol: all but the final two events per user for training, penultimate for validation, last for test. Verify timestamps and tied-event behavior.
+1. Reproduce the specified official leave-last-out protocol: all but the final two events per user for training, penultimate for validation, last for test. Timestamps and tied events have been checked (see Decisions); the row-by-row comparison with the official split files is pending.
 2. Tune cluster counts, feature choices and hybrid weights on validation only. Rank the complete agreed eligible catalogue rather than an independently sampled set of negatives for each model.
 3. Record the treatment of products absent from training and products already seen by the user. A candidate restriction changes the evaluated task and must be explicit.
 4. Freeze configuration before the final test. Specify whether validation events enter test-time user history and whether the final model is refitted on train plus validation. Apply the same policy to every method.
@@ -123,7 +202,7 @@ Beating popularity is a hypothesis. Report a negative result with error analysis
 6. Use 1,000 user bootstrap resamples for 95% intervals. Compare models using paired per-user metric differences on the same bootstrap samples. Non-overlap of separate model intervals is not required to establish an improvement.
 7. As robustness checks, reproduce the official absolute-timestamp split described in the specification and then the secondary category if feasible. Verify published cutoffs and their units before use. Leave-last-out is chronological within users but can still mix calendar periods between users.
 
-Before trusting the evaluator, check small rankings by hand: hit at rank 1, hit at rank 10, missing target, repeated recommendation and exclusion of known items. Prevent train/validation/test overlap caused by duplicate records.
+The evaluator has been checked on small hand-computed rankings in `tests/`: hit at rank 1, hit at rank 10, missing target, user without recommendations, repeated recommendation, already-seen item, item outside the catalogue and coverage. The split checks reject train/validation/test overlap and duplicate user–product pairs.
 
 ## Florentin's roadmap
 
@@ -147,7 +226,7 @@ Owned paths: `src/features/`, `src/models/product_clusters.py`, `notebooks/02_pr
 | Week 3 | Evaluate submitted predictions consistently; maintain results table and investigate metric discrepancies | Comparable validation results |
 | Week 4 | Run final evaluation with paired bootstrap; implement temporal robustness split; write methodology/results contributions | Final metrics, uncertainty and baseline comparisons |
 
-Owned paths: `src/data/`, `src/evaluation/`, `src/models/baselines.py`, `scripts/explore_amazon.py`, `notebooks/01_eda.ipynb`, `results/baselines/`. Raph coordinates evaluation settings and metric corrections.
+Owned paths: `src/data/`, `src/evaluation/`, `src/models/baselines.py`, `scripts/explore_amazon.py`, `scripts/run_baselines.py`, `tests/`, `notebooks/01_eda.ipynb`, `results/baselines/`. Raph coordinates evaluation settings and metric corrections.
 
 ## Pierre-Louis's roadmap
 

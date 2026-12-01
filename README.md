@@ -42,7 +42,7 @@ Download using the source's published links and applicable terms. Do not commit 
 | File | Source | Local path | Size (bytes) | SHA-256 | Retrieved |
 |---|---|---|---|---|---|
 | Interactions | `https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/5core/rating_only/Video_Games.csv.gz` | `data/raw/Video_Games.csv` | 47,244,051 | `2FB8FD6FB8B93A1A555E1AA4D46E3327E2BF345E9FB02A3BEA184A9BCE2BA4FA` | 30/11/2026 |
-| Metadata | 30 nov 2026 | `data/raw/meta_Video_Games.jsonl.gz` | 242 753 octets |  `CED9696B0874121327A438BFE9D3D01ABA45DA158E58F94F4920352D75FC1FC9` | 30/11/2026 |
+| Metadata | `https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_Video_Games.jsonl.gz` | `data/raw/meta_Video_Games.jsonl.gz` | 242 753 octets |  `CED9696B0874121327A438BFE9D3D01ABA45DA158E58F94F4920352D75FC1FC9` | 30/11/2026 |
 
 The official interaction download is `Video_Games.csv.gz`. The local file is the decompressed CSV , so the checksum above is that of the local decompressed file. Columns: `user_id, parent_asin, rating, timestamp`.
 

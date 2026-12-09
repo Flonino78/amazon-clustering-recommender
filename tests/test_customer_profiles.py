@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from src.evaluation.metrics import validate_recommendations
+from src.evaluation.runner import ItemFeatures
 from src.models.baselines import PopularityRecommender
 from src.models.customer_clusters import (
     CustomerClusterRecommender,
@@ -87,6 +88,30 @@ def test_invalid_inputs():
         CustomerProfiler("families")
     with pytest.raises(ValueError):
         CustomerProfiler().fit(TRAIN, pd.concat([PRODUCTS, PRODUCTS]))
+
+
+def test_fit_accepts_item_features_of_the_runner():
+    """The common runner passes an ItemFeatures object, not a DataFrame."""
+    train, products = _two_communities()
+    table = products.set_index("parent_asin")
+    table["price"] = table["price"].astype(float)  # as load_item_features does
+    features = ItemFeatures(products=table)
+
+    from_runner = CustomerClusterRecommender(n_clusters=2).fit(train, features)
+    from_frame = CustomerClusterRecommender(n_clusters=2).fit(train, products)
+    users, candidates = ["c", "g", "new"], products["parent_asin"]
+    pd.testing.assert_frame_equal(
+        from_runner.recommend(users, candidates, train, k=2),
+        from_frame.recommend(users, candidates, train, k=2),
+    )
+
+
+def test_fit_without_product_table_is_refused():
+    train, _ = _two_communities()
+    with pytest.raises(ValueError, match="product table"):
+        CustomerClusterRecommender(n_clusters=2).fit(train, ItemFeatures())
+    with pytest.raises(ValueError, match="product table"):
+        CustomerClusterRecommender(n_clusters=2).fit(train, None)
 
 
 def _two_communities():

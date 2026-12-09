@@ -59,19 +59,21 @@ def stack_splits(frames: dict) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
-def holdout_tie_users(local: dict) -> set:
-    """Users whose validation and test events have the same timestamp locally.
+def tie_swap_users(differing: pd.DataFrame) -> set:
+    """Users whose split differences are only swaps between events with the same timestamp.
 
-    For these users the tie-break rule (parent_asin) decided which event is
-    validation and which is test, so a disagreement with the official files is
+    A user is explained when at least two of their pairs are in a different
+    split and all these pairs share one timestamp. The tie can be at any
+    boundary (train/validation or validation/test): our rule breaks it with
+    parent_asin, the official files with another rule, so the disagreement is
     expected and is not a bug in the split.
+
+    Args:
+        differing: pairs present on both sides but assigned to a different split.
     """
-    holdout = local["validation"][["user_id", "timestamp"]].merge(
-        local["test"][["user_id", "timestamp"]],
-        on="user_id", suffixes=("_validation", "_test"),
-    )
-    tied = holdout["timestamp_validation"] == holdout["timestamp_test"]
-    return set(holdout.loc[tied, "user_id"])
+    per_user = differing.groupby("user_id")["timestamp_local"].agg(["size", "nunique"])
+    explained = (per_user["size"] >= 2) & (per_user["nunique"] == 1)
+    return set(per_user.index[explained])
 
 
 def compare_splits(local: dict, official: dict) -> dict:
@@ -120,7 +122,12 @@ def compare_splits(local: dict, official: dict) -> dict:
         | merged.index.isin(both.index[different_split | rating_mismatch | timestamp_mismatch])
     ]
     problem_users = set(problem_rows["user_id"])
-    tie_users = holdout_tie_users(local)
+    # Users with a missing pair or a value mismatch are never "explained by a tie".
+    other_issue_users = (
+        set(merged.loc[only_local | only_official, "user_id"])
+        | set(both.loc[rating_mismatch | timestamp_mismatch, "user_id"])
+    )
+    tie_users = tie_swap_users(both[different_split]) - other_issue_users
 
     examples = problem_rows.head(MAX_EXAMPLES)[
         KEY + ["split_local", "split_official", "timestamp_local", "timestamp_official"]
@@ -145,7 +152,6 @@ def compare_splits(local: dict, official: dict) -> dict:
         "rating_mismatches": int(rating_mismatch.sum()),
         "timestamp_mismatches": int(timestamp_mismatch.sum()),
         "users_with_any_difference": int(len(problem_users)),
-        "local_holdout_tie_users": int(len(tie_users)),
         "users_with_difference_explained_by_tie": int(len(problem_users & tie_users)),
         "users_with_unexplained_difference": int(len(problem_users - tie_users)),
         "examples": examples,
@@ -201,6 +207,10 @@ def main() -> None:
     print(f"Pairs only local / only official: {report['pairs_only_in_local']:,} / "
           f"{report['pairs_only_in_official']:,}")
     print(f"Pairs in a different split: {report['pairs_in_different_split']:,}")
+    for local_split, row in report["split_assignment_local_vs_official"].items():
+        moved = {official: n for official, n in row.items() if official != local_split and n}
+        if moved:
+            print(f"  local {local_split} -> official {moved}")
     print(f"Rating / timestamp mismatches: {report['rating_mismatches']:,} / "
           f"{report['timestamp_mismatches']:,}")
     print(f"Users with a difference: {report['users_with_any_difference']:,} "

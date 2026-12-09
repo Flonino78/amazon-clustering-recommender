@@ -46,6 +46,17 @@ def test_swapped_holdout_explained_by_tie():
     assert report["users_with_unexplained_difference"] == 0
 
 
+def test_train_validation_swap_explained_by_tie():
+    # Last training event and validation event share a timestamp.
+    local = splits(TRAIN, [("u1", "P4", 3000)], [("u1", "P5", 5000)])
+    official = splits(TRAIN[:2] + [("u1", "P4", 3000)], [("u1", "P3", 3000)], [("u1", "P5", 5000)])
+    report = official_split.compare_splits(local, official)
+    assert report["pairs_in_different_split"] == 2
+    assert report["split_assignment_local_vs_official"]["train"]["validation"] == 1
+    assert report["users_with_difference_explained_by_tie"] == 1
+    assert report["users_with_unexplained_difference"] == 0
+
+
 def test_swapped_holdout_without_tie_is_unexplained():
     local = splits(TRAIN, [("u1", "P4", 4000)], [("u1", "P5", 5000)])
     official = splits(TRAIN, [("u1", "P5", 5000)], [("u1", "P4", 4000)])

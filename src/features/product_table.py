@@ -11,6 +11,7 @@ from pathlib import Path
 
 
 COLUMNS = ("parent_asin", "platform", "product_type", "brand", "age_rating", "price")
+CATALOGUE_COLUMNS = (*COLUMNS, "title")
 CURRENT_PLATFORMS = {
     "PC", "Mac", "Nintendo Switch", "PlayStation 4", "PlayStation 5",
     "Xbox One", "Xbox Series X & S",
@@ -98,6 +99,7 @@ def build_table(source):
             counters["invalid_price"] += price is None and record.get("price") is not None
             products[asin] = {
                 "parent_asin": asin,
+                "title": clean_text(record.get("title")),
                 "platform": category_platform(categories) or clean_text(details.get("Hardware Platform")),
                 "product_type": product_type,
                 "brand": clean_text(details.get("Brand")),
@@ -108,7 +110,7 @@ def build_table(source):
     if not products:
         raise ValueError(f"No usable product IDs in {source}")
     rows = [products[asin] for asin in sorted(products)]
-    missing = {column: sum(row[column] is None for row in rows) for column in COLUMNS[1:]}
+    missing = {column: sum(row[column] is None for row in rows) for column in CATALOGUE_COLUMNS[1:]}
     return rows, {**counters, "products": len(rows), "missing": missing}
 
 
@@ -121,7 +123,7 @@ def main():
     rows, quality = build_table(args.meta)
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "product_features.csv").open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=COLUMNS)
+        writer = csv.DictWriter(file, fieldnames=CATALOGUE_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
     (args.out / "product_features_quality.json").write_text(

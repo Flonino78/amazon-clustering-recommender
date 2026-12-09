@@ -1,0 +1,6 @@
+{
+  "n_clusters": 20,
+  "seed": 42,
+  "include_popularity": false,
+  "prior_strength": 5
+}

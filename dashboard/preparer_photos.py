@@ -10,7 +10,7 @@ from pathlib import Path
 folder = Path(__file__).resolve().parent
 candidates = sorted(folder.glob('*.html'), key=lambda p: p.stat().st_mtime, reverse=True)
 for path in ([Path(sys.argv[1])] if len(sys.argv)>1 else candidates):
-    if path.name == 'Clazon_hors_ligne.html':
+    if path.name in ('Clazon_hors_ligne.html', 'clazon_template.html'):
         continue
     text = path.read_text(encoding='utf-8')
     match = re.search(r'<script type="application/json" id="catalog">(.*?)</script>', text, re.S)

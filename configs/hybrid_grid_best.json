@@ -1,0 +1,8 @@
+{
+  "weight": 0.6,
+  "pool": 50,
+  "n_clusters": 100,
+  "platform_mode": "detailed",
+  "product_clusters": 10,
+  "seed": 42
+}

@@ -1,0 +1,1 @@
+{"hidden": 64, "n_blocks": 2, "n_heads": 1, "max_len": 50, "dropout": 0.2, "lr": 0.001, "batch_size": 128, "max_epochs": 50, "patience": 5, "n_negatives": 1, "monitor_users": 10000, "seed": 42, "device": "auto"}

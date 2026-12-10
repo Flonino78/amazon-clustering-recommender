@@ -1,0 +1,341 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C'lazon — Recommandation</title>
+<style>
+:root{--ink:#17231f;--muted:#54665d;--paper:#f4f4ed;--line:#d5dacf;--green:#124b3e;--lime:#d8f898}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 'DM Sans',system-ui,sans-serif}header{background:#122c25;color:white;padding:13px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header b{font-size:23px;letter-spacing:-1.6px}header b span{color:var(--lime)}header small{color:#d2dfd7}.wrap{max-width:1450px;margin:auto;padding:30px 4vw}h1{font-size:clamp(34px,4.1vw,64px);line-height:1.04;letter-spacing:-.06em;margin:4px 0 12px}h2{font-size:22px;letter-spacing:-.045em;margin:0 0 12px}.lead{color:var(--muted);margin:0 0 24px}.layout{display:grid;grid-template-columns:minmax(245px,.8fr) minmax(0,2fr);gap:20px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.controls{background:#e8eddf}.controls label{font-weight:650}.controls select,input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #aeb9a8;border-radius:8px;background:white;color:var(--ink);font:inherit}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0}.metric small{display:block;color:var(--muted)}.metric strong{font-size:24px;letter-spacing:-1px}.note{font-size:13px;color:var(--muted);margin:8px 0 0}.section{border-top:1px solid #c5cfbf;margin-top:20px;padding-top:18px}.stack{display:grid;gap:14px}.searchbox{position:relative}#matches{border:1px solid var(--line);border-radius:9px;max-height:234px;overflow:auto;background:white;margin:6px 0}.choice{width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #e8ebe4;display:block;padding:9px 12px;color:var(--ink);font:inherit;cursor:pointer}.choice small,.prod small{display:block;color:var(--muted);font-size:12px}.choice:hover,.choice:focus{background:#edf5e6}.badge{display:flex;align-items:center;gap:6px;border:1px solid #b2c4ac;background:#edf6e6;color:#204632;border-radius:8px;font:inherit;font-size:12px;padding:5px 8px;cursor:pointer}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.headrow{display:flex;align-items:center;justify-content:space-between;gap:15px}.headrow h2{margin-bottom:2px}.reset{background:none;border:0;color:var(--green);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}.reset:disabled{opacity:.4;cursor:default}.ranking{background:var(--green);color:white;border-radius:11px;padding:14px 16px}.ranking .note{color:#d9e8d9}.item{display:grid;grid-template-columns:35px minmax(0,1fr) max-content;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 2px}.item:last-child{border:0}.num,.count{font-variant-numeric:tabular-nums}.num{color:var(--muted);font-size:13px}.item:first-child .num{background:var(--lime);border-radius:6px;color:#213b18;text-align:center;padding:5px 0}.count{font-weight:700;color:var(--green)}.prod{overflow-wrap:anywhere;font-weight:600}.foot{font-size:12px;color:var(--muted);margin-top:14px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #378369;outline-offset:2px}[hidden]{display:none!important}@media(max-width:750px){.layout{grid-template-columns:1fr}.wrap{padding:18px 12px}.panel{padding:16px}.metrics{margin:9px 0}.section{margin-top:12px;padding-top:10px}} 
+:root{--ink:#131e29;--muted:#526171;--paper:#edf0f3;--line:#d6dce1;--green:#253b51;--lime:#ffbd65}
+header{background:#131e29;border-bottom:4px solid #ff9900;padding-top:10px;padding-bottom:10px}header b.brand{font-size:30px;font-weight:850;letter-spacing:-1.6px}header b.brand span{color:#ffad42}header small{color:#e4e9ef}
+h1{color:#192c40}.controls{background:#fff;border-top:4px solid #ed901b}.metrics{background:#eff3f7;border-radius:10px;padding:12px}.section{border-color:#d6dce1}.ranking{background:#23374c}.ranking .note{color:#e4e9ee}.columns{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:8px 4px;color:#51606c;background:#f3f5f7;font-size:12px}.columns strong{color:#273747}.choice:hover,.choice:focus{background:#fff2de}.badge{color:#16293b;border-color:#cdd5dd;background:white;max-width:100%;text-align:left}.badge:hover{background:#fff2de}.item{grid-template-columns:30px 52px minmax(0,1fr) max-content}.photo{display:inline-grid;place-items:center;flex:none;width:52px;height:52px;border:1px solid #dfe4ea;border-radius:7px;background:white;overflow:hidden}.photo img{width:100%;height:100%;object-fit:contain}.photo.empty{background:#f1f3f5;color:#536273;font-size:9px;text-align:center}.badge .photo{width:36px;height:36px}.chips{align-items:flex-start}.reset{color:#254e76}.item:first-child .num{color:#482800}button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#d57c00}@media(max-width:500px){.item{grid-template-columns:22px 39px minmax(0,1fr) max-content;gap:6px}.item .photo{width:39px;height:42px}.count{font-size:13px}}
+/* v2: history of 4 to 10 products, model-based top 10, model ranking */
+.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:22px}
+.btns{display:flex;gap:14px;align-items:center}
+.progress{font-size:13px;margin:4px 0 10px;color:var(--muted)}.progress.ok{color:#1d5a2a}.progress.full{color:#8a5a00}
+input:disabled{background:#f1f3f5;cursor:not-allowed}
+.chipnum{font-weight:800;color:#8a5a00;font-size:12px;min-width:16px}
+.reason{color:#8a5a00}
+.empty{padding:26px 6px;color:var(--muted);text-align:center}
+.wide{margin-top:20px}
+.tablewrap{overflow-x:auto}
+.lb{width:100%;border-collapse:collapse;font-size:14px}
+.lb th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);padding:8px 7px;white-space:nowrap}
+.lb th.n,.lb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb td{border-bottom:1px solid #e8ebe4;padding:9px 7px;vertical-align:top}
+.lb tr.pick{cursor:pointer}.lb tr.pick:hover{background:#f7f9fb}.lb tr.sel,.lb tr.sel:hover{background:#fff2de}
+.lb small{display:block;color:var(--muted);font-size:11px}
+.tag{display:inline-block;font-size:11px;border-radius:5px;padding:2px 7px;background:#eef2f6;color:#33475b;white-space:nowrap}
+.tag.yes{background:#e4f4e4;color:#1d5a2a}.tag.no{background:#f6ecec;color:#7a3b3b}
+.check{background:none;border:1px solid #cdd5dd;border-radius:7px;padding:5px 10px;font:inherit;font-size:12px;color:#254e76;cursor:pointer}
+#checkResult{display:block;margin-top:6px}
+</style></head><body><header><b class="brand">C<span>'</span>lazon</b><small>ESILV · Machine Learning</small></header><main class="wrap"><h1>Le labo de recommandation</h1><p class="lead" id="lead">Amazon Video Games</p>
+<div class="layout"><aside class="panel controls"><h2>Choisir le modèle</h2><label for="model">Modèle utilisé pour recommander</label><select id="model"></select><p class="note">Classés du meilleur au moins bon selon le HitRate@10 sur la validation.</p>
+<div class="metrics"><div class="metric"><small>HitRate@10 validation</small><strong id="hit"></strong></div><div class="metric"><small>NDCG@10 validation</small><strong id="ndcg"></strong></div><div class="metric"><small>HitRate@10 test</small><strong id="testhit"></strong></div><div class="metric"><small>Couverture du catalogue</small><strong id="coverage"></strong></div></div>
+<p id="desc"></p><div class="section"><b>Lire le HitRate@10</b><p class="note" id="explain"></p></div><div class="section note" id="simnote"></div></aside>
+<div class="stack"><section class="panel"><div class="headrow"><h2>Mon historique <small id="n"></small></h2><div class="btns"><button id="example" class="reset">Exemple</button><button id="clear" class="reset">Tout retirer</button></div></div><p id="progress" class="progress"></p><div class="searchbox"><label for="search">Ajouter un produit déjà acheté (4 minimum, 10 maximum)</label><input id="search" type="search" autocomplete="off" placeholder="Chercher un titre, une plateforme ou un ASIN…"><div id="matches" aria-label="Produits disponibles" hidden></div></div><div id="chips" class="chips"></div><p id="status" role="status" class="note"></p></section>
+<section class="panel"><div class="ranking"><div class="headrow"><h2 id="recTitle">Top 10</h2></div><p class="note" id="recNote"></p></div><div class="columns"><span>Rang · Produit</span><strong id="scoreHead">Score</strong></div><div id="top"></div></section></div></div>
+<section class="panel wide"><h2>Classement des modèles</h2><p class="note">Même protocole pour tous : entraînement sur le train, 94 762 utilisateurs, top 10 parmi tous les produits candidats, intervalles bootstrap à 95 %. Le test n’est renseigné que pour les modèles déjà évalués dessus. Clique sur une ligne simulable pour l’essayer.</p><div class="tablewrap"><table class="lb"><thead><tr><th>#</th><th>Modèle</th><th>Famille</th><th class="n">HitRate@10 val.</th><th class="n">NDCG@10 val.</th><th class="n">HitRate@10 test</th><th>Bat la popularité ?</th><th>Simulation</th></tr></thead><tbody id="board"></tbody></table></div></section>
+<p class="foot"><span id="meta"></span> Données Amazon Reviews 2023 · Un produit saisi dans la démo représente un produit déjà noté. Dans l’étude, les interactions observées sont des avis. <button id="check" class="check">Vérifier contre Python</button><span id="checkResult"></span></p></main>
+<script type="application/json" id="catalog">__CATALOG_JSON__</script>
+<script type="application/json" id="models">__MODELS_JSON__</script>
+<script type="application/json" id="state">__STATE_JSON__</script>
+<script type="application/json" id="selfcheck">__SELFCHECK_JSON__</script>
+<script type="application/json" id="meta-data">__META_JSON__</script>
+<script>
+'use strict';
+// Data written by build_dashboard.py. Catalogue rows: [asin, title, platform, train count, image, [images]],
+// sorted by (train count desc, asin): a row position is also the popularity tie-break of every model.
+const read=id=>JSON.parse(document.getElementById(id).textContent);
+const products=read('catalog'),MODELS=read('models'),STATE=read('state'),CHECK=read('selfcheck'),META=read('meta-data');
+const N=products.length,K=META.k||10,MIN=META.min_history||4,MAX=META.max_history||10;
+const counts=Float64Array.from(products,p=>p[3]);
+const el=id=>document.getElementById(id);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const indexed=products.map(p=>norm([p[0],p[1]||'',p[2]||''].join(' ')));
+let history=[];                       // catalogue positions, oldest first (order of addition)
+
+// ---------------------------------------------------------------------------
+// Ranking helpers: order = score desc, then catalogue position (= popularity, asin)
+// ---------------------------------------------------------------------------
+function topK(score,k,excluded){
+  const best=[];
+  for(let i=0;i<N;i++){
+    if(excluded.has(i))continue;
+    const s=score[i];
+    if(best.length<k)best.push(i);
+    else if(s>score[best[k-1]])best[k-1]=i;
+    else continue;
+    let j=best.length-1;
+    while(j>0&&score[best[j-1]]<s){best[j]=best[j-1];j--}
+    best[j]=i;
+  }
+  return best;
+}
+const TYPED={u2:Uint16Array,u4:Uint32Array,i4:Int32Array,f4:Float32Array,f8:Float64Array};
+function unpack(x){                   // {dtype, b64} written by build_dashboard.pack() -> typed array
+  if(!x||typeof x.b64!=='string')return x;
+  const bin=atob(x.b64),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TYPED[x.dtype](bytes.buffer);
+}
+function csr(st){                     // decode the sparse matrix once
+  if(!st._typed){st.indptr=unpack(st.indptr);st.indices=unpack(st.indices);st.data=unpack(st.data);st._typed=true}
+  return st;
+}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// ---------------------------------------------------------------------------
+// Models. Each mirrors the recommend() of its Python class (src/models/*.py).
+// They return {items:[{i, score, why}], info}.
+// ---------------------------------------------------------------------------
+function productScores(st,h){                         // ProductClusterRecommender
+  const profile=new Float64Array(st.mass.length);
+  for(const i of h)profile[st.cluster[i]]++;
+  const mult=st.mass.map((m,c)=>m?profile[c]/m+st.prior/st.total:0);
+  const s=new Float64Array(N);
+  for(let i=0;i<N;i++)s[i]=counts[i]*mult[st.cluster[i]];
+  return s;
+}
+function customerVector(st,h){                        // CustomerProfiler.transform + to_matrix
+  const v=[];
+  const shares=(levels,codes)=>{const c=new Array(levels.length).fill(0);for(const i of h)c[codes[i]]++;return c.map(x=>x/h.length)};
+  if(st.mode==='family'||st.mode==='both')v.push(...shares(st.families,st.family));
+  if(st.mode==='detailed'||st.mode==='both')v.push(...shares(st.platforms,st.platform));
+  v.push(...shares(st.types,st.type));
+  const prices=h.map(i=>st.price[i]).filter(x=>x!=null).sort((a,b)=>a-b),m=prices.length;
+  const median=m?(m%2?prices[(m-1)/2]:(prices[m/2-1]+prices[m/2])/2):null;
+  const minMax=(x,[lo,hi])=>Math.min(1,Math.max(0,(x-lo)/((hi-lo)||1)));
+  const w=st.numeric_weight;
+  v.push(minMax(Math.log1p(median==null?st.price_fill:median),st.price_bounds)*w,(median==null?1:0)*w,minMax(Math.log1p(h.length),st.history_bounds)*w);
+  return v;
+}
+function nearestCluster(st,h){                        // KMeans.predict
+  const v=customerVector(st,h);
+  if(v.length!==st.centers[0].length)throw new Error('Profil client : '+v.length+' colonnes au lieu de '+st.centers[0].length);
+  let best=0,bestD=Infinity;
+  st.centers.forEach((c,k)=>{let d=0;for(let j=0;j<v.length;j++){const e=v[j]-c[j];d+=e*e}if(d<bestD){bestD=d;best=k}});
+  return best;
+}
+function clusterTop(st,cluster,k,excluded){           // CustomerClusterRecommender ranking of the cluster
+  const out=[],items=st.ranking[cluster],scores=st.ranking_score[cluster];
+  for(let j=0;j<items.length&&out.length<k;j++)if(!excluded.has(items[j]))out.push({i:items[j],score:scores[j]});
+  return out;
+}
+const RECO={
+  popularity(st,h,ex){const items=[];for(let i=0;i<N&&items.length<K;i++)if(!ex.has(i))items.push({i,score:counts[i]});return{items,info:'Les produits les plus notés du train, sans ceux de ton historique.'}},
+  random(st,h,ex){
+    let seed=st.seed>>>0;for(const i of h)seed=Math.imul(seed^i,2654435761)>>>0;
+    const rnd=mulberry32(seed),taken=new Set(),items=[];
+    while(items.length<K&&taken.size+ex.size<N){const i=Math.floor(rnd()*N);if(ex.has(i)||taken.has(i))continue;taken.add(i);items.push({i,score:null})}
+    return{items,info:'Tirage pseudo-aléatoire à graine fixe : la borne basse du classement.'};
+  },
+  item_knn(st,h,ex){                                  // ItemTransitionRecommender
+    csr(st);const s=new Float64Array(N),best=new Float64Array(N),why=new Int32Array(N).fill(-1),a=st.alpha;
+    // r = 0 for the most recent product. Products are summed in catalogue order, like the
+    // sparse product profile @ S in Python, so floating-point sums match.
+    const order=h.map((x,k)=>[x,h.length-1-k]).sort((p,q)=>p[0]-q[0]);
+    for(const [x,r] of order){
+      const w=st.recency_decay**r;
+      for(let t=st.indptr[x];t<st.indptr[x+1];t++){
+        const y=st.indices[t];
+        const sim=st.scale?(st.data[t]/st.scale)*(1/counts[x]**a)*(1/counts[y]**(1-a)):st.data[t];
+        const c=w*sim;s[y]+=c;if(c>best[y]){best[y]=c;why[y]=x}
+      }
+    }
+    const items=topK(s,K,ex).map(i=>({i,score:s[i],why:why[i]>=0?why[i]:null}));
+    const linked=items.filter(r=>r.score>0).length;
+    return{items,info:linked===K?'Chaque produit est relié à ton historique ; « via » indique le produit qui pèse le plus.':
+      linked+' produit(s) relié(s) à ton historique ; les autres places reviennent à la popularité, comme dans le modèle Python.'};
+  },
+  product(st,h,ex){
+    const s=productScores(st,h);
+    const fav=st.mass.map((_,c)=>h.filter(i=>st.cluster[i]===c).length);
+    const top=fav.indexOf(Math.max(...fav));
+    return{items:topK(s,K,ex).map(i=>({i,score:s[i]})),info:'Groupe de produits le plus présent dans ton historique : n° '+top+' ('+fav[top]+' produit(s)).'};
+  },
+  customer(st,h,ex){
+    const c=nearestCluster(st,h);
+    return{items:clusterTop(st,c,K,ex),info:'Ton profil est rangé dans le groupe de clients n° '+c+' ; score = part des avis du groupe sur le produit.'};
+  },
+  hybrid(st,h,ex){                                    // HybridRecommender: weighted rank fusion
+    const pool=st.pool,w=st.weight,score=new Map();
+    const c=nearestCluster(st.customer,h);
+    clusterTop(st.customer,c,pool,ex).forEach((r,j)=>score.set(r.i,w*(1-j/pool)));
+    topK(productScores(st.product,h),pool,ex).forEach((i,j)=>score.set(i,(score.get(i)||0)+(1-w)*(1-j/pool)));
+    const items=[...score].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,K).map(([i,s])=>({i,score:s}));
+    return{items,info:'Groupe de clients n° '+c+'. Score = '+String(w).replace('.',',')+' × points clients + '+String(+(1-w).toFixed(2)).replace('.',',')+' × points produits.'};
+  },
+  title_tfidf(st,h,ex){                               // TitleTfidfRecommender
+    csr(st);
+    if(!st.colptr){                                   // inverted index term -> products, built once
+      const terms=st.indices.reduce((m,t)=>Math.max(m,t),-1)+1,ptr=new Int32Array(terms+1);
+      for(const t of st.indices)ptr[t+1]++;
+      for(let t=0;t<terms;t++)ptr[t+1]+=ptr[t];
+      const rows=new Int32Array(st.indices.length),vals=new Float64Array(st.indices.length),fill=ptr.slice(0,terms);
+      for(let i=0;i<N;i++)for(let p=st.indptr[i];p<st.indptr[i+1];p++){const t=st.indices[p],q=fill[t]++;rows[q]=i;vals[q]=st.data[p]}
+      Object.assign(st,{colptr:ptr,colrows:rows,colvals:vals});
+    }
+    const profile=new Map();
+    for(const i of [...h].sort((a,b)=>a-b))for(let p=st.indptr[i];p<st.indptr[i+1];p++)profile.set(st.indices[p],(profile.get(st.indices[p])||0)+st.data[p]);
+    let norm2=0;for(const v of profile.values())norm2+=v*v;
+    const s=new Float64Array(N),inv=norm2?1/Math.sqrt(norm2):0;
+    for(const [t,v] of profile)for(let q=st.colptr[t];q<st.colptr[t+1];q++)s[st.colrows[q]]+=v*inv*st.colvals[q];
+    return{items:topK(s,K,ex).map(i=>({i,score:s[i]})),info:'Score = similarité cosinus entre le titre et la moyenne TF-IDF des titres de ton historique.'};
+  },
+};
+const canSimulate=m=>!!m.kind&&!!RECO[m.kind]&&(m.kind==='popularity'||STATE[m.id]!==undefined);
+
+// ---------------------------------------------------------------------------
+// Model ranking and selector
+// ---------------------------------------------------------------------------
+const pct=x=>x==null?'—':(x*100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+const val=(m,key)=>m.validation?m.validation[key]:null, tst=(m,key)=>m.test?m.test[key]:null;
+const ranked=MODELS.slice().sort((a,b)=>(val(b,'hit')??-1)-(val(a,'hit')??-1));
+function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const select=el('model');
+ranked.forEach((m,r)=>{if(canSimulate(m))select.add(new Option((r+1)+'. '+m.name,m.id))});
+const current=()=>MODELS.find(m=>m.id===select.value);
+function renderBoard(){
+  const body=el('board');body.replaceChildren();
+  ranked.forEach((m,r)=>{
+    const tr=node('tr',canSimulate(m)?'pick':''),name=node('td','',m.name);
+    if(m.id===select.value)tr.classList.add('sel');
+    name.append(node('small','',m.id+(m.owner?' · '+m.owner:'')));
+    const hit=node('td','n',pct(val(m,'hit')));
+    if(val(m,'hit_low')!=null)hit.append(node('small','','['+pct(val(m,'hit_low'))+' ; '+pct(val(m,'hit_high'))+']'));
+    const beats=val(m,'beats_popularity'),b=node('td');
+    b.append(m.id==='popularity'?node('span','tag','référence'):beats==null?node('span','','—'):node('span','tag '+(beats?'yes':'no'),beats?'oui':'non'));
+    const sim=node('td');sim.append(node('span','tag '+(canSimulate(m)?'yes':'no'),canSimulate(m)?'oui':'non'));
+    if(!canSimulate(m)&&m.why)sim.append(node('small','',m.why));
+    tr.append(node('td','n',String(r+1)),name,node('td','',m.family||''),hit,node('td','n',pct(val(m,'ndcg'))),node('td','n',pct(tst(m,'hit'))),b,sim);
+    if(canSimulate(m))tr.onclick=()=>{select.value=m.id;update()};
+    body.append(tr);
+  });
+}
+function renderModel(){
+  const m=current();
+  el('hit').textContent=pct(val(m,'hit'));el('ndcg').textContent=pct(val(m,'ndcg'));
+  el('testhit').textContent=pct(tst(m,'hit'));el('coverage').textContent=pct(val(m,'coverage'));
+  el('desc').textContent=m.desc||'';
+  const h=val(m,'hit');
+  el('explain').textContent=h==null?'Pas de score de validation enregistré pour ce modèle.':
+    'Sur 10 000 utilisateurs, environ '+Math.round(h*10000).toLocaleString('fr-FR')+' retrouvent le prochain produit qu’ils ont noté parmi les dix recommandations de ce modèle.';
+  const st=STATE[m.id];
+  el('simnote').textContent=m.kind==='item_knn'?(st.neighbors>0?'Simulation limitée aux '+st.neighbors+' liens les plus forts de chaque produit (approximation).':'Simulation exacte du modèle entraîné ('+st.links.toLocaleString('fr-FR')+' liens).')+' L’ordre d’ajout compte : le dernier produit ajouté est considéré comme le plus récent.':
+    m.kind==='random'?'Le tirage de la page n’est pas celui de Python : seul le score mesuré compte.':
+    'Simulation du modèle entraîné sur le train (même configuration gelée que l’évaluation).';
+  el('scoreHead').textContent=m.kind==='popularity'?'Nombre d’avis':'Score du modèle';
+}
+
+// ---------------------------------------------------------------------------
+// History and recommendations
+// ---------------------------------------------------------------------------
+function photo(p){
+  const box=node('span','photo'),sources=[...new Set([p[4],...(p[5]||[])].filter(Boolean))];
+  if(!sources.length){box.className='photo empty';box.textContent='Sans visuel';return box}
+  const image=document.createElement('img');image.alt='';image.referrerPolicy='no-referrer';let next=0;
+  const loadNext=()=>{if(next<sources.length){image.src=sources[next++];return}box.className='photo empty';box.textContent='Indisponible'};
+  image.onerror=loadNext;box.append(image);loadNext();return box;
+}
+const fmtScore=(m,s)=>s==null?'—':m.kind==='popularity'?s.toLocaleString('fr-FR'):s===0?'0':Number(s.toPrecision(3)).toLocaleString('fr-FR',{maximumSignificantDigits:3});
+function renderRecs(){
+  const m=current(),top=el('top');top.replaceChildren();
+  el('recTitle').textContent='Top '+K+' · '+m.name;
+  if(history.length<MIN){
+    el('recNote').textContent='Le modèle recommande dès '+MIN+' produits dans ton historique.';
+    top.append(node('p','empty','Ajoute encore '+(MIN-history.length)+' produit'+(MIN-history.length>1?'s':'')+' pour obtenir tes '+K+' recommandations.'));return;
+  }
+  let result;const t0=performance.now();
+  try{result=RECO[m.kind](STATE[m.id],history,new Set(history))}
+  catch(err){el('recNote').textContent='Erreur de simulation : '+err.message;return}
+  const ms=Math.round(performance.now()-t0);
+  el('recNote').textContent=result.info+' Les produits de ton historique sont exclus. Calculé en '+ms+' ms.';
+  result.items.forEach((r,k)=>{
+    const p=products[r.i],line=node('div','item'),info=node('div','prod',p[1]||p[0]);
+    const detail=[p[2],p[3].toLocaleString('fr-FR')+' avis dans le train'].filter(Boolean).join(' · ');
+    const small=node('small','',detail);
+    if(r.why!=null){small.append(' · ');small.append(node('span','reason','via « '+(products[r.why][1]||products[r.why][0]).slice(0,60)+' »'))}
+    info.append(small);
+    line.append(node('span','num',String(k+1).padStart(2,'0')),photo(p),info,node('span','count',fmtScore(m,r.score)));
+    top.append(line);
+  });
+}
+function renderHistory(){
+  const n=history.length,full=n>=MAX;
+  el('n').textContent='('+n+' / '+MAX+')';el('clear').disabled=!n;
+  const progress=el('progress');
+  progress.className='progress'+(n>=MIN?(full?' full':' ok'):'');
+  progress.textContent=n<MIN?'Encore '+(MIN-n)+' produit'+(MIN-n>1?'s':'')+' minimum avant la recommandation.':
+    full?'Maximum de '+MAX+' produits atteint : retire un produit pour en ajouter un autre.':
+    'Recommandation active. Tu peux encore ajouter '+(MAX-n)+' produit'+(MAX-n>1?'s':'')+'.';
+  input.disabled=full;input.placeholder=full?'Historique complet ('+MAX+' produits)':'Chercher un titre, une plateforme ou un ASIN…';
+  if(full)matches.hidden=true;
+  const chips=el('chips');chips.replaceChildren();
+  history.forEach((i,k)=>{
+    const p=products[i],b=node('button','badge');
+    b.append(node('span','chipnum',String(k+1)),photo(p),node('span','',p[1]||p[0]),node('span','','×'));
+    b.title=k===n-1?'Produit le plus récent':k===0?'Produit le plus ancien':'';
+    b.setAttribute('aria-label','Retirer '+(p[1]||p[0]));
+    b.onclick=()=>{history=history.filter(x=>x!==i);update();say('Produit retiré de l’historique.')};
+    chips.append(b);
+  });
+}
+function update(){renderModel();renderBoard();renderHistory();renderRecs()}
+const say=t=>{el('status').textContent=t};
+function add(i){
+  if(history.includes(i))return;
+  if(history.length>=MAX){say('Maximum de '+MAX+' produits atteint.');return}
+  history.push(i);update();
+  say(history.length<MIN?'Produit ajouté.':'Produit ajouté. Le top '+K+' est à jour.');
+}
+
+// Search box (Florentin's version, now limited to MAX products)
+const input=el('search'),matches=el('matches');let limit=40;
+function choices(){
+  if(input.disabled)return;
+  const words=norm(input.value.trim()).split(/\s+/).filter(Boolean),inHistory=new Set(history);
+  matches.replaceChildren();let count=0;
+  for(let i=0;i<N;i++){
+    const p=products[i];
+    if(inHistory.has(i)||!words.every(w=>indexed[i].includes(w)))continue;
+    if(++count>limit)break;
+    const b=node('button','choice',p[1]||p[0]);b.append(node('small','',[p[2],p[0]].filter(Boolean).join(' · ')));
+    b.onclick=()=>{input.value='';add(i);matches.hidden=true;if(!input.disabled)input.focus()};
+    matches.append(b);
+  }
+  if(!count)matches.append(node('p','note','Aucun produit trouvé.'));
+  if(count>limit){const more=node('button','choice','Afficher davantage');more.onclick=()=>{limit+=40;choices();matches.children[limit-40]?.focus()};matches.append(more)}
+  matches.hidden=false;
+}
+input.onfocus=()=>{limit=40;choices()};input.onclick=choices;input.oninput=()=>{limit=40;choices()};
+input.onkeydown=e=>{if(e.key==='ArrowDown'){choices();matches.querySelector('button')?.focus();e.preventDefault()}if(e.key==='Enter'&&!matches.hidden){matches.querySelector('button')?.click();e.preventDefault()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(matches.contains(document.activeElement))input.focus();matches.hidden=true}});
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))matches.hidden=true});
+el('clear').onclick=()=>{history=[];update();say('Historique vidé.')};
+el('example').onclick=()=>{                         // 5 popular products of one platform
+  const starts=[];for(let i=0;i<Math.min(300,N);i++)if(products[i][2])starts.push(i);
+  const first=starts.length?starts[Math.floor(Math.random()*starts.length)]:0,seed=products[first],pool=[];
+  for(let i=0;i<Math.min(3000,N);i++)if(products[i][2]&&products[i][2]===seed[2])pool.push(i);
+  const pick=new Set([first]);
+  while(pick.size<Math.min(5,pool.length))pick.add(pool[Math.floor(Math.random()*pool.length)]);
+  history=[...pick].slice(0,5);update();say('Exemple : '+history.length+' produits '+(seed[2]||'')+'.');
+};
+select.onchange=update;
+
+// Self-check: replay the top 10 that build_dashboard.py computed with the Python models
+el('check').onclick=()=>{
+  const lines=[];
+  for(const [id,expected] of Object.entries(CHECK.expected||{})){
+    const m=MODELS.find(x=>x.id===id);if(!m||!canSimulate(m))continue;
+    let same=0,sameSet=0;
+    CHECK.histories.forEach((h,t)=>{
+      const got=RECO[m.kind](STATE[id],h,new Set(h)).items.map(r=>r.i),want=expected[t];
+      if(got.join()===want.join())same++;
+      else if(got.length===want.length&&got.every(i=>want.includes(i)))sameSet++;
+    });
+    lines.push(m.name+' : '+same+'/'+expected.length+' identiques'+(sameSet?' (+'+sameSet+' mêmes produits, ordre différent)':''));
+  }
+  el('checkResult').textContent=lines.length?lines.join(' · '):'Aucune vérification enregistrée (relancer build_dashboard.py avec --selfcheck).';
+};
+
+el('lead').textContent='Amazon Video Games · '+N.toLocaleString('fr-FR')+' produits candidats · ajoute '+MIN+' à '+MAX+' produits, le modèle choisi t’en recommande '+K;
+el('meta').textContent=META.built_utc?'Page générée le '+META.built_utc+(META.commit?' (commit '+META.commit+(META.uncommitted_changes?', modifications non commitées':'')+')':'')+'.':'';
+if(select.options.length)select.selectedIndex=0;
+update();
+</script></body></html>

@@ -27,6 +27,7 @@ import pandas as pd
 from sklearn.cluster import KMeans
 
 from ..data.interactions import group_seen_items
+from ..evaluation.runner import load_item_features
 
 
 PLATFORM_MODES = ("family", "detailed", "both")
@@ -70,8 +71,16 @@ def platform_family(platform) -> str:
     return "other"
 
 
-def _product_attributes(item_features: pd.DataFrame) -> pd.DataFrame:
-    """Index the product table by parent_asin and add the platform columns."""
+def _product_attributes(item_features) -> pd.DataFrame:
+    """Index the product table by parent_asin and add the platform columns.
+
+    item_features is the ItemFeatures object of the common runner (table in
+    .products) or directly the product table as a DataFrame.
+    """
+    if hasattr(item_features, "products"):
+        item_features = item_features.products
+    if item_features is None:
+        raise ValueError("Customer clusters need the product table (--products)")
     table = item_features
     if "parent_asin" in table.columns:
         table = table.set_index("parent_asin")
@@ -265,11 +274,6 @@ class CustomerClusterRecommender:
         })
 
 
-def load_product_table(path: Path) -> pd.DataFrame:
-    """Read Florentin's product_features.csv (empty cells are missing values)."""
-    return pd.read_csv(path, dtype="string", keep_default_na=False, na_values=[""])
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build customer profiles from train.")
     parser.add_argument("--splits", required=True, type=Path,
@@ -281,7 +285,7 @@ def main() -> None:
 
     train = pd.read_parquet(args.splits / "train.parquet", columns=["user_id", "parent_asin"])
     profiler = CustomerProfiler(args.platform_mode, args.top_platforms)
-    profiler.fit(train, load_product_table(args.products))
+    profiler.fit(train, load_item_features(products_csv=args.products))
     profiles = profiler.transform(train)
 
     name = f"customer_profiles_{args.platform_mode}"

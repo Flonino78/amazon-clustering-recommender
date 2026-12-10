@@ -20,3 +20,6 @@ results/**
 *.npy
 *.parquet
 *.zip
+
+/Video_Games.csv
+/meta_Video_Games.jsonl

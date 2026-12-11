@@ -7,7 +7,7 @@ scripts.run_baselines (the popularity per-user file is the reference):
 
     python -m scripts.evaluate_model \
         --model src.models.product_clusters:ProductClusterRecommender \
-        --params "{\"n_clusters\": 20, \"seed\": 42}" \
+        --params-file configs/product_clusters/product_kmeans_k20.json \
         --name product_kmeans_k20 \
         --family product_clusters \
         --splits data/processed/Video_Games \
@@ -16,7 +16,11 @@ scripts.run_baselines (the popularity per-user file is the reference):
 
 Sanity check (must reproduce the README baseline, HitRate@10 = 2.68 %):
     python -m scripts.evaluate_model --model src.models.baselines:PopularityRecommender \
-        --name popularity_check --family baselines --splits data/processed/Video_Games
+        --params-file configs/baselines/popularity.json --name popularity --family baselines \
+        --splits data/processed/Video_Games
+
+Configurations: configs/<family>/<name>.json, listed in configs/registry.csv.
+To evaluate every registered configuration at once: scripts/run_all.py.
 
 Outputs (ignored by Git):
     results/<family>/<split>/<name>/summary.json, config.json, per_user.parquet,

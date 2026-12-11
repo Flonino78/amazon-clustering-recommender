@@ -108,7 +108,7 @@ def main() -> None:
     parser.add_argument("--encoding", required=True, type=Path)
     parser.add_argument("--out", type=Path, default=Path("results/customer_clusters/error_analysis"))
     parser.add_argument("--customer-params", default='{"n_clusters": 50, "platform_mode": "detailed", "seed": 42}')
-    parser.add_argument("--product-params-file", type=Path, default=Path("configs/product_kmeans_k20.json"))
+    parser.add_argument("--product-params-file", type=Path, default=Path("configs/product_clusters/product_kmeans_k20.json"))
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 

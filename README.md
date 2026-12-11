@@ -118,10 +118,12 @@ python -m src.features.product_encoding --products data/processed/Video_Games/pr
 Every model is then evaluated with the same command (see `src/evaluation/README_guide_usage_evaluation.md`):
 
 ```bash
-python -m scripts.evaluate_model --model src.models.item_knn:ItemTransitionRecommender --params-file configs/item_knn_w5_a10_r05_undirected.json --name item_knn_w5_a10_r05_undirected --family item_knn --splits data/processed/Video_Games
+python -m scripts.evaluate_model --model src.models.item_knn:ItemTransitionRecommender --params-file configs/item_knn/item_knn_w5_a10_r05_undirected.json --name item_knn_w5_a10_r05_undirected --family item_knn --splits data/processed/Video_Games
 ```
 
 It writes one row per run to `results/validation_results.csv` and the per-user metrics, summary and configuration to `results/<family>/validation/<name>/`. `--split test` is refused unless `--confirm-frozen` is given.
+
+Every configuration is a file `configs/<family>/<name>.json` listed in `configs/registry.csv` (see `configs/README.md`). `scripts/run_all.py` evaluates every registered run in one go, from a clean commit, and writes `results/<split>_rerun_check.csv` (previous vs new score). It is the command of the final run (`configs/FROZEN_CONFIGS.md`).
 
 Outputs (ignored by Git): `train.parquet`, `validation.parquet`, `test.parquet`, `split_report.json`, `candidates.csv` and `candidates_policy.json` in `data/processed/Video_Games/`; baseline summaries, per-user metrics and configuration in `results/baselines/`. The split is deterministic, so every member regenerates identical files from the same source file.
 
@@ -179,7 +181,7 @@ Reading:
 - Item-kNN settings that matter: favouring popular successors (`alpha = 1`), counting products reviewed close together in both directions (`directed = false`), and weighting recent products more (`recency_decay = 0.5`). The gain plateaus beyond a window of 5. Selection rule, fixed before the last round: keep the simpler configuration unless another one improves HitRate@10 by more than 0.2 point.
 - Text similarity alone never beats popularity. At equal text, frozen BLaIR does worse than TF-IDF, and user reviews do worse than titles. BLaIR is used zero-shot here; in its paper it feeds a trained sequential recommender.
 
-Reproducibility note: the BLaIR, review and item-kNN rows were produced before their code was committed (`uncommitted_changes = True`), and six item-kNN rows in a second conda environment. The code on `main` is the code that was run; all reported numbers will be regenerated from `main` for the final run.
+Reproducibility note: the BLaIR, review and item-kNN rows were produced before their code was committed (`uncommitted_changes = True`), and six item-kNN rows in a second conda environment. The code on `main` is the code that was run; all reported numbers will be regenerated from one clean commit of `main` with `scripts/run_all.py`, which refuses uncommitted changes and lists any score difference in `results/validation_rerun_check.csv`.
 
 ### Test results (partial)
 
@@ -217,14 +219,15 @@ src/models/review_profiles.py    Raph — review profiles, BLaIR and TF-IDF (ext
 scripts/explore_amazon.py        Raph — existing exploration
 scripts/run_baselines.py         Raph — baseline evaluation
 scripts/evaluate_model.py        Raph — one evaluation command for every model
+scripts/run_all.py               Raph — evaluates every run of configs/registry.csv (final run)
 scripts/run_experiment.py        Pierre-Louis — experiment runner
 scripts/error_analysis.py        Pierre-Louis — validation error analysis
 kaggle/                         Raph — GPU encoding of review texts (to add)
 tests/                          Each owner — hand-checked unit tests
 notebooks/                      One notebook per owner
-configs/                        Shared settings, coordinated with the owner
+configs/<family>/<name>.json     One file per run; registry.csv lists them all; FROZEN_CONFIGS.md
 data/raw/, data/processed/       Local data, ignored by Git
-results/                        Separate output directory per experiment family
+results/<family>/README.md       One results note per family, same sections (results/README.md)
 report/                         Pierre-Louis assembles individual contributions
 ai_governance/                  Individual prompt and audit notes
 ```

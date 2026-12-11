@@ -68,6 +68,7 @@ CATALOG_PATTERN = re.compile(r'<script type="application/json" id="catalog">(.*?
 
 
 def load_config(name: str) -> dict:
+    """name = "<family>/<run_name>.json", as listed in configs/registry.csv."""
     return json.loads((ROOT / "configs" / name).read_text(encoding="utf-8"))
 
 
@@ -77,11 +78,11 @@ def load_config(name: str) -> dict:
 # --------------------------------------------------------------------------
 
 def frozen_models(with_tfidf: bool) -> list[dict]:
-    knn = load_config("item_knn_w5_a10_r05_undirected.json")
-    hybrid = load_config("hybrid_grid_best.json")
-    product = load_config("product_kmeans_k20.json")
-    tfidf = load_config("title_tfidf_ngram2.json")
-    customer = {"n_clusters": 50, "platform_mode": "detailed", "seed": 42}  # config file still to add (FROZEN_CONFIGS.md)
+    knn = load_config("item_knn/item_knn_w5_a10_r05_undirected.json")
+    hybrid = load_config("hybrid/hybrid_grid_best.json")
+    product = load_config("product_clusters/product_kmeans_k20.json")
+    tfidf = load_config("text_similarity/title_tfidf_ngram2.json")
+    customer = load_config("customer_clusters/customer_kmeans_detailed_k50.json")
     weight = str(hybrid["weight"]).replace(".", ",")
     return [
         {"id": "item_knn_w5_a10_r05_undirected", "kind": "item_knn", "owner": "Raphaël",

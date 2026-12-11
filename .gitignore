@@ -12,8 +12,14 @@ data/raw/**
 data/processed/**
 !data/processed/.gitkeep
 results/**
+!results/**/
 !results/.gitkeep
 !results/README.md
+!results/*_results.csv
+!results/*_rerun_check.csv
+!results/*/README.md
+!results/*/*.md
+!results/eda/*.gif
 *.joblib
 *.pkl
 *.npz

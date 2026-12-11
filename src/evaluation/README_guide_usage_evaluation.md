@@ -19,7 +19,7 @@ The split is deterministic, so everyone regenerates identical files. The popular
 Sanity check: this run must reproduce HitRate@10 = 2.68 % and NDCG@10 = 1.36 %.
 
 ```bash
-python -m scripts.evaluate_model --model src.models.baselines:PopularityRecommender --name popularity_check --family baselines --splits data/processed/Video_Games
+python -m scripts.evaluate_model --model src.models.baselines:PopularityRecommender --params-file configs/baselines/popularity.json --name popularity --family baselines --splits data/processed/Video_Games
 ```
 
 ## 2. What your model must implement
@@ -83,12 +83,13 @@ The matrix order is not the candidate order. Using row positions directly silent
 ## 4. Running an evaluation
 
 ```bash
-python -m scripts.evaluate_model --model src.models.product_clusters:ProductClusterRecommender --params-file configs/product_kmeans_k20.json --name product_kmeans_k20 --family product_clusters --splits data/processed/Video_Games --encoding data/processed/Video_Games/encoding --products data/processed/Video_Games/product_features.csv
+python -m scripts.evaluate_model --model src.models.product_clusters:ProductClusterRecommender --params-file configs/product_clusters/product_kmeans_k20.json --name product_kmeans_k20 --family product_clusters --splits data/processed/Video_Games --encoding data/processed/Video_Games/encoding --products data/processed/Video_Games/product_features.csv
 ```
 
-- `--params-file` takes a JSON file such as `{"n_clusters": 20, "seed": 42}`. On Windows PowerShell it is easier than quoting JSON in `--params`.
-- `--name` must be unique per configuration (`product_kmeans_k10`, `product_kmeans_k20_no_price`, …). Rerunning the same name replaces its row.
-- `--family`: `product_clusters`, `customer_clusters` or `hybrid`.
+- `--params-file` takes a JSON file such as `{"n_clusters": 20, "seed": 42}`. On Windows PowerShell it is easier than quoting JSON in `--params`. Every configuration lives in `configs/<family>/<name>.json` and is listed in `configs/registry.csv` (see `configs/README.md`).
+- `--name` is the file name of the config without `.json` (`product_kmeans_k10`, …). Rerunning the same name replaces its row.
+- `--family` is the config folder: `baselines`, `product_clusters`, `customer_clusters`, `hybrid`, `item_knn` or `text_similarity`.
+- To evaluate every registered configuration from one clean commit, use `python -m scripts.run_all` (docstring of `scripts/run_all.py`).
 - `--no-bootstrap` makes runs faster while debugging. Use the bootstrap for every result you report.
 - Pierre-Louis's `scripts/run_experiment.py` can import `load_protocol_data`, `load_item_features`, `import_model` and `run_evaluation` instead of the command line.
 

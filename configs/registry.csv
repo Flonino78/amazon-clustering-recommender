@@ -1,0 +1,33 @@
+name,family,model,config,inputs,owner,frozen,label
+popularity,baselines,src.models.baselines:PopularityRecommender,configs/baselines/popularity.json,none,Raphaël,true,Popularity
+random,baselines,src.models.baselines:RandomRecommender,configs/baselines/random.json,none,Raphaël,true,Random
+product_kmeans_k10,product_clusters,src.models.product_clusters:ProductClusterRecommender,configs/product_clusters/product_kmeans_k10.json,encoding,Florentin,false,Product K-Means k10
+product_kmeans_k20,product_clusters,src.models.product_clusters:ProductClusterRecommender,configs/product_clusters/product_kmeans_k20.json,encoding,Florentin,true,Product K-Means k20
+product_kmeans_k20_no_pop,product_clusters,src.models.product_clusters:ProductClusterRecommender,configs/product_clusters/product_kmeans_k20_no_pop.json,encoding,Florentin,false,Product K-Means k20 no pop
+product_kmeans_k40,product_clusters,src.models.product_clusters:ProductClusterRecommender,configs/product_clusters/product_kmeans_k40.json,encoding,Florentin,false,Product K-Means k40
+customer_kmeans_detailed_k50,customer_clusters,src.models.customer_clusters:CustomerClusterRecommender,configs/customer_clusters/customer_kmeans_detailed_k50.json,products,Pierre-Louis,true,Customer K-Means detailed k50
+customer_kmeans_family_k50,customer_clusters,src.models.customer_clusters:CustomerClusterRecommender,configs/customer_clusters/customer_kmeans_family_k50.json,products,Pierre-Louis,false,Customer K-Means family k50
+hybrid_w90,hybrid,src.models.hybrid:HybridRecommender,configs/hybrid/hybrid_w90.json,encoding+products,Pierre-Louis,false,Hybrid w=0.90
+hybrid_w75,hybrid,src.models.hybrid:HybridRecommender,configs/hybrid/hybrid_w75.json,encoding+products,Pierre-Louis,false,Hybrid w=0.75
+hybrid_grid_best,hybrid,src.models.hybrid:HybridRecommender,configs/hybrid/hybrid_grid_best.json,encoding+products,Pierre-Louis,true,Hybrid grid best
+item_knn_w1_a05_r07,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w1_a05_r07.json,none,Raphaël,false,Item-kNN w1 a0.5 r0.7
+item_knn_w3_a05_r07,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a05_r07.json,none,Raphaël,false,Item-kNN w3 a0.5 r0.7
+item_knn_w3_a05_r07_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a05_r07_undirected.json,none,Raphaël,false,Item-kNN w3 a0.5 r0.7 undirected
+item_knn_w3_a05_r10,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a05_r10.json,none,Raphaël,false,Item-kNN w3 a0.5 r1.0
+item_knn_w3_a075_r07,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a075_r07.json,none,Raphaël,false,Item-kNN w3 a0.75 r0.7
+item_knn_w3_a10_r05,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a10_r05.json,none,Raphaël,false,Item-kNN w3 a1.0 r0.5
+item_knn_w3_a10_r07,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a10_r07.json,none,Raphaël,false,Item-kNN w3 a1.0 r0.7
+item_knn_w3_a10_r07_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w3_a10_r07_undirected.json,none,Raphaël,false,Item-kNN w3 a1.0 r0.7 undirected
+item_knn_w5_a05_r07,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w5_a05_r07.json,none,Raphaël,false,Item-kNN w5 a0.5 r0.7
+item_knn_w5_a10_r03_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w5_a10_r03_undirected.json,none,Raphaël,false,Item-kNN w5 a1.0 r0.3 undirected
+item_knn_w5_a10_r05,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w5_a10_r05.json,none,Raphaël,false,Item-kNN w5 a1.0 r0.5
+item_knn_w5_a10_r05_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w5_a10_r05_undirected.json,none,Raphaël,true,Item-kNN w5 a1.0 r0.5 undirected
+item_knn_w5_a10_r07,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w5_a10_r07.json,none,Raphaël,false,Item-kNN w5 a1.0 r0.7
+item_knn_w5_a10_r07_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w5_a10_r07_undirected.json,none,Raphaël,false,Item-kNN w5 a1.0 r0.7 undirected
+item_knn_w10_a10_r03_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w10_a10_r03_undirected.json,none,Raphaël,false,Item-kNN w10 a1.0 r0.3 undirected
+item_knn_w10_a10_r05_undirected,item_knn,src.models.item_knn:ItemTransitionRecommender,configs/item_knn/item_knn_w10_a10_r05_undirected.json,none,Raphaël,false,Item-kNN w10 a1.0 r0.5 undirected
+title_tfidf_ngram1,text_similarity,src.models.title_tfidf:TitleTfidfRecommender,configs/text_similarity/title_tfidf_ngram1.json,products,Florentin,false,Title TF-IDF 1-grams
+title_tfidf_ngram2,text_similarity,src.models.title_tfidf:TitleTfidfRecommender,configs/text_similarity/title_tfidf_ngram2.json,products,Florentin,true,Title TF-IDF 1-2-grams
+blair_title,text_similarity,src.models.blair_title:BlairTitleRecommender,configs/text_similarity/blair_title.json,none,Raphaël,true,Title BLaIR
+tfidf_reviews,text_similarity,src.models.review_profiles:TfidfReviewRecommender,configs/text_similarity/tfidf_reviews.json,products,Raphaël,true,Review TF-IDF
+blair_reviews,text_similarity,src.models.review_profiles:BlairReviewRecommender,configs/text_similarity/blair_reviews.json,none,Raphaël,true,Review BLaIR

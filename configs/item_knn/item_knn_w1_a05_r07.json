@@ -1,0 +1,7 @@
+{
+  "window": 1,
+  "distance_decay": 1.0,
+  "alpha": 0.5,
+  "recency_decay": 0.7,
+  "directed": true
+}

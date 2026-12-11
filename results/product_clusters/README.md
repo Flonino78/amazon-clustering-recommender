@@ -50,8 +50,8 @@ paths on your machine. Run:
 D=data/processed/Video_Games
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m scripts.evaluate_model --model src.models.baselines:PopularityRecommender \
-  --name popularity_check --family baselines --splits "$D"
-for config in configs/product_kmeans*.json; do
+  --name popularity --family baselines --splits "$D"
+for config in configs/product_clusters/product_kmeans*.json; do
   python -m scripts.evaluate_model \
     --model src.models.product_clusters:ProductClusterRecommender \
     --params-file "$config" --name "$(basename "$config" .json)" \

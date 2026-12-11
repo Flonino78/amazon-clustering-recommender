@@ -1,0 +1,7 @@
+{
+  "n_clusters": 50,
+  "platform_mode": "family",
+  "numeric_weight": 1.0,
+  "top_platforms": 15,
+  "seed": 42
+}

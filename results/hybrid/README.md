@@ -59,7 +59,7 @@ encoding of the evaluation guide:
 ```bash
 D=data/processed/Video_Games
 python -m scripts.evaluate_model --model src.models.hybrid:HybridRecommender \
-  --params-file configs/hybrid_w90.json --name hybrid_w90 --family hybrid \
+  --params-file configs/hybrid/hybrid_w90.json --name hybrid_w90 --family hybrid \
   --splits "$D" --encoding "$D/encoding" --products "$D/product_features.csv"
 ```
 
